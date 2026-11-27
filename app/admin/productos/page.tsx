@@ -3,6 +3,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 type Producto = {
@@ -14,6 +15,7 @@ type Producto = {
   categoria: string | null;
   stock: number | null;
   activo: boolean;
+  etiqueta: "popular" | "recomendado" | "destacado" | "mas_vendido" | null;
 };
 
 export default function AdminProductos() {
@@ -30,6 +32,7 @@ export default function AdminProductos() {
   const [precio, setPrecio] = useState("");
   const [categoria, setCategoria] = useState("Juguetes");
   const [stock, setStock] = useState("1");
+  const [etiqueta, setEtiqueta] = useState("");
 
   const [imagenes, setImagenes] = useState<File[]>([]);
   const [imagenesActuales, setImagenesActuales] = useState<string[]>([]);
@@ -58,7 +61,7 @@ export default function AdminProductos() {
 
       const { data, error } = await supabase
         .from("productos")
-        .select("id, nombre, descripcion, precio, imagen_url, categoria, stock, activo")
+        .select("id, nombre, descripcion, precio, imagen_url, categoria, stock, activo, etiqueta")
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -80,6 +83,7 @@ export default function AdminProductos() {
     setPrecio("");
     setCategoria("Juguetes");
     setStock("1");
+    setEtiqueta("");
     setImagenes([]);
     setImagenesActuales([]);
     setImagenesConservadas([]);
@@ -98,6 +102,7 @@ export default function AdminProductos() {
     setPrecio(String(producto.precio));
     setCategoria(producto.categoria || "General");
     setStock(String(producto.stock ?? 0));
+    setEtiqueta(producto.etiqueta || "");
     setImagenes([]);
     setImagenesActuales([]);
     setImagenesConservadas([]);
@@ -242,6 +247,7 @@ export default function AdminProductos() {
           precio: Number(precio),
           categoria,
           stock: Number(stock),
+          etiqueta: etiqueta || null,
           imagen_url: urls[0] || null,
           activo: true,
         })
@@ -365,6 +371,7 @@ export default function AdminProductos() {
           precio: Number(precio),
           categoria,
           stock: Number(stock),
+          etiqueta: etiqueta || null,
           imagen_url: imagenPrincipal,
         })
         .eq("id", editandoId);
@@ -522,19 +529,28 @@ export default function AdminProductos() {
   return (
     <main className="min-h-screen bg-slate-950 text-white p-6">
       <div className="max-w-5xl mx-auto">
-        <header className="flex justify-between items-center mb-8 gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">MUNDO ARMABLE 🪖</h1>
-            <p className="text-slate-400">Panel de administración</p>
-          </div>
+        <header className="flex flex-wrap justify-between items-center mb-8 gap-4">
+  <div>
+    <h1 className="text-2xl font-bold">MUNDO ARMABLE 🪖</h1>
+    <p className="text-slate-400">Panel de administración</p>
+  </div>
 
-          <button
-            onClick={cerrarSesion}
-            className="bg-red-600 hover:bg-red-500 rounded-lg px-4 py-2"
-          >
-            Cerrar sesión
-          </button>
-        </header>
+  <div className="flex flex-wrap gap-2">
+    <Link
+      href="/admin/preventas"
+      className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg px-4 py-2"
+    >
+      📦 Ver preventas
+    </Link>
+
+    <button
+      onClick={cerrarSesion}
+      className="bg-red-600 hover:bg-red-500 rounded-lg px-4 py-2"
+    >
+      Cerrar sesión
+    </button>
+  </div>
+</header>
 
         <section className="grid grid-cols-3 gap-3 mb-8">
           <div className="bg-slate-900 rounded-xl p-4 text-center">
@@ -626,6 +642,20 @@ export default function AdminProductos() {
                 <option value="General">General</option>
               </select>
             </div>
+            <div>
+  <label className="block mb-2 text-sm">Etiqueta del producto</label>
+  <select
+    value={etiqueta}
+    onChange={(e) => setEtiqueta(e.target.value)}
+    className="w-full rounded-lg bg-slate-800 p-3 text-white"
+  >
+    <option value="">Sin etiqueta</option>
+    <option value="popular">Popular</option>
+    <option value="recomendado">Recomendado</option>
+    <option value="destacado">Destacado</option>
+    <option value="mas_vendido">Más vendido</option>
+  </select>
+</div>
 
             {!editandoId && (
               <div>

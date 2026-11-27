@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -21,7 +21,7 @@ type Imagen = {
   orden: number;
 };
 
-export default function DetalleProducto() {
+function ContenidoDetalleProducto() {
   const params = useParams();
   const id = params.id as string;
 
@@ -233,5 +233,18 @@ export default function DetalleProducto() {
         </p>
       </div>
     </main>
+  );
+} 
+export default function DetalleProducto() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+          Cargando producto...
+        </main>
+      }
+    >
+      <ContenidoDetalleProducto />
+    </Suspense>
   );
 }
